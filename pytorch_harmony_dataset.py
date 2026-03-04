@@ -1,11 +1,13 @@
-### *8. pytorch_harmony_dataset.py*
-```python
-# pytorch_harmony_dataset.py
-# Wrapper dataset for PyTorch
-
+%%writefile pytorch_harmony_dataset.py
+# Optional PyTorch variant
 from torch.utils.data import Dataset
-from harmony_dataset import HarmonyDataset
+import json
 
-# This file exists mostly for naming clarity; import HarmonyDataset directly
-class PytorchHarmonyDataset(HarmonyDataset):
-    pass
+class PyTorchHarmonyDataset(Dataset):
+    def __init__(self, json_path):
+        with open(json_path, "r", encoding="utf-8") as f:
+            self.data = list(json.load(f).values())
+    def __len__(self):
+        return len(self.data)
+    def __getitem__(self, idx):
+        return self.data[idx]

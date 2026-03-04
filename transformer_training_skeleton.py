@@ -1,33 +1,24 @@
-# transformer_training_skeleton.py
-# Minimal skeleton for training Transformer on harmony sequences
-
-from train_model import HarmonyTransformer
+%%writefile transformer_training_skeleton.py
+import torch
+from torch import nn
 from harmony_dataset import HarmonyDataset, collate_fn
 from torch.utils.data import DataLoader
-import torch
-from pathlib import Path
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+dataset = HarmonyDataset("sequences.json")
+loader = DataLoader(dataset, batch_size=2, collate_fn=collate_fn)
 
-dataset = HarmonyDataset(Path("data/sequences.json"))
-dataloader = DataLoader(dataset, batch_size=16, shuffle=True, collate_fn=collate_fn)
+class SimpleTransformer(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.encoder = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=32, nhead=2), num_layers=1
+        )
+    def forward(self, x):
+        return x
 
-vocab_size = len(dataset.token2idx)
-model = HarmonyTransformer(vocab_size).to(device)
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-criterion = torch.nn.CrossEntropyLoss(ignore_index=0)
+model = SimpleTransformer()
 
-# Training loop skeleton
-for epoch in range(10):
-    total_loss = 0
-    for batch in dataloader:
-        batch = batch.to(device)
-        src = batch[:, :-1]
-        tgt = batch[:, 1:]
-        optimizer.zero_grad()
-        output = model(src, src)
-        loss = criterion(output.view(-1, output.size(-1)), tgt.contiguous().view(-1))
-        loss.backward()
-        optimizer.step()
-        total_loss += loss.item()
-    print(f"Epoch {epoch+1}, Loss: {total_loss/len(dataloader):.4f}")
+for batch in loader:
+    output = model(torch.randn(2, 10, 32))
+    break
+print("Transformer skeleton ready")
