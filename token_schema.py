@@ -1,10 +1,11 @@
-from _future_ import annotations
+# token_schema.py
 
-from dataclasses import dataclass, field
+from __future__ import annotations
+from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
-# ── Constants ───────────────────────────────────────────────────────────────
+# ── Constants ─────────────────────────────────────────────
 VALID_ROMAN_NUMERALS = {
     "I","I6","I64","ii","ii6","iii","IV","IV6","V","V6","V64","V65","V7",
     "vi","vi6","vii","Cad64"
@@ -14,7 +15,7 @@ VALID_DURATIONS = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]
 
 VALID_METERS = {"2/4","3/4","4/4","6/8"}
 
-# ── HarmonicToken ───────────────────────────────────────────────────────────
+# ── HarmonicToken ───────────────────────────────────────
 @dataclass
 class HarmonicToken:
     roman_numeral: str
@@ -31,7 +32,6 @@ class HarmonicToken:
     beat: Optional[float] = None
 
     def validate(self) -> List[str]:
-        """Return a list of errors for invalid token fields."""
         errs = []
         if self.roman_numeral not in VALID_ROMAN_NUMERALS:
             errs.append(f"Invalid RN: {self.roman_numeral}")
@@ -41,12 +41,8 @@ class HarmonicToken:
             errs.append(f"Invalid meter: {self.meter}")
         return errs
 
-# ── Sequence I/O ────────────────────────────────────────────────────────────
+# ── Sequence I/O ─────────────────────────────────────────
 def write_sequence(tokens: List[HarmonicToken], path: Path) -> None:
-    """
-    Save a list of HarmonicTokens to a .seq file.
-    Format: one token per line, fields tab-separated
-    """
     lines = []
     for t in tokens:
         fields = [
@@ -67,7 +63,6 @@ def write_sequence(tokens: List[HarmonicToken], path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 def read_sequence(path: Path) -> List[HarmonicToken]:
-    """Load a .seq file into a list of HarmonicTokens."""
     tokens = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():

@@ -1,35 +1,35 @@
+# harmony_dataset.py
+
+import json
+from pathlib import Path
+from torch.utils.data import Dataset
 import torch
-from torch import nn, optim
-from harmony_dataset import HarmonyDataset
 
-# Dummy model
-class HarmonyModel(nn.Module):
-    def _init_(self, vocab_size=100, hidden=128):
-        super()._init_()
-        self.embed = nn.Embedding(vocab_size, hidden)
-        self.rnn = nn.LSTM(hidden, hidden, batch_first=True)
-        self.fc = nn.Linear(hidden, vocab_size)
+class HarmonyDataset(Dataset):
+    def __init__(self, json_path: Path, token2idx: dict = None):
+        self.sequences = json.loads(json_path.read_text(encoding="utf-8"))
 
-    def forward(self, x):
-        x = self.embed(x)
-        out, _ = self.rnn(x)
-        return self.fc(out)
+        if token2idx is None:
+            unique_tokens = sorted({t for seq in self.sequences for t in seq})
+            self.token2idx = {t: i+1 for i, t in enumerate(unique_tokens)}  # reserve 0 for PAD
+        else:
+            self.token2idx = token2idx
 
-# Load dataset
-dataset = HarmonyDataset(["../sequences.json"])  # replace with actual .seq files
-loader = torch.utils.data.DataLoader(dataset, batch_size=16, shuffle=True)
+        self.idx2token = {i: t for t, i in self.token2idx.items()}
+        self.int_sequences = [
+            torch.tensor([self.token2idx[t] for t in seq], dtype=torch.long)
+            for seq in self.sequences
+        ]
 
-model = HarmonyModel()
-optimizer = optim.Adam(model.parameters(), lr=0.001)
-criterion = nn.CrossEntropyLoss()
+    def __len__(self):
+        return len(self.int_sequences)
 
-for epoch in range(2):
-    for batch in loader:
-        # convert tokens to dummy indices
-        batch_idx = torch.randint(0, 100, (len(batch), 10))
-        optimizer.zero_grad()
-        output = model(batch_idx)
-        loss = criterion(output.view(-1, 100), batch_idx.view(-1))
-        loss.backward()
-        optimizer.step()
-    print(f"Epoch {epoch} done, loss {loss.item():.4f}")
+    def __getitem__(self, idx):
+        return self.int_sequences[idx]
+
+def collate_fn(batch, pad_token=0):
+    max_len = max(seq.size(0) for seq in batch)
+    padded = torch.full((len(batch), max_len), pad_token, dtype=torch.long)
+    for i, seq in enumerate(batch):
+        padded[i, :seq.size(0)] = seq
+    return padded
