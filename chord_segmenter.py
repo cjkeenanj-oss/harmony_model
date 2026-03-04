@@ -32,7 +32,7 @@ def process_corpus(input_dir: Path, output_dir: Path, output_name="sequences.jso
     output_path = output_dir / output_name
     output_dir.mkdir(parents=True, exist_ok=True)
     all_tokens = []
-    for file_path in sorted(input_dir.glob(".")):
+    for file_path in sorted(input_dir.glob("*")):
         if file_path.suffix.lower() not in [".xml",".mxl",".mid",".midi"]:
             continue
         tokens = parse_score(file_path)
