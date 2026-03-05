@@ -1,0 +1,16 @@
+# Python cache
+_pycache_/
+*.pyc
+
+# Data files (too large for GitHub)
+*.xml
+*.musicxml
+sequences.json
+*.json
+
+# Model files (too large)
+*.pt
+*.pth
+
+# Test files
+test_*.py
